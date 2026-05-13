@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Highlight & font tester</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <style>
+      :root {
+        --bm-colors-textHighlighterYellowBg: #fdf3a8;
+        --para-font-size: 24px;
+        --para-line-height: 1.55;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 1.25rem 1.5rem 2rem;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: var(--para-font-size);
+        line-height: var(--para-line-height);
+        color: #1a1a1a;
+        background: #f5f5f5;
+      }
+
+      .crimson-text-regular {
+        font-family: "Crimson Text", serif;
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      body.crimson-real-italic .crimson-text-regular-italic {
+        font-family: "Crimson Text", serif;
+        font-weight: 400;
+        font-style: italic;
+      }
+
+      body:not(.crimson-real-italic) .crimson-text-regular-italic {
+        font-family: inherit;
+        font-weight: inherit;
+        font-style: italic;
+      }
+
+      body.font-crimson-pro-faux,
+      body.font-crimson-pro-real {
+        font-family: "Crimson Pro", serif;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      body.font-crimson-pro-real .crimson-text-regular-italic {
+        font-family: "Crimson Pro", serif;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: italic;
+      }
+
+      h1 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0 0 0.75rem;
+      }
+
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 1.5rem;
+        align-items: center;
+        margin-bottom: 1.25rem;
+        padding: 0.75rem 1rem;
+        background: #fff;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+      }
+
+      .toolbar label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+
+      .panel {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 1rem;
+        max-width: 52rem;
+      }
+
+      .panel h2 {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #555;
+        margin: 0 0 0.75rem;
+        font-weight: 600;
+      }
+
+      [data-component="Paragraph"] {
+        font-size: var(--para-font-size);
+        line-height: var(--para-line-height);
+      }
+
+      [data-component="Paragraph"] [data-component="Box"],
+      [data-component="Paragraph"] [data-component="Text"] {
+        display: inline;
+      }
+
+      [data-component="TextHighlighterContainerInternal"] {
+        display: inline;
+      }
+
+      [data-component="highlight"] {
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+      }
+
+      .method-gradient [data-component="highlight"] {
+        background-color: transparent;
+        background-image: linear-gradient(
+          transparent 0%,
+          transparent 8%,
+          var(--bm-colors-textHighlighterYellowBg) 8%,
+          var(--bm-colors-textHighlighterYellowBg) 95%,
+          transparent 95%,
+          transparent 100%
+        );
+      }
+
+      /* Calibri: single registered face → italic is synthesized */
+      @font-face {
+        font-family: "CalibriSamplerNormOnly";
+        src: local("Calibri");
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "CalibriSamplerFull";
+        src: local("Calibri");
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "CalibriSamplerFull";
+        src: local("Calibri Italic"), local("Calibri-Italic");
+        font-weight: 400;
+        font-style: italic;
+      }
+
+      body.font-calibri-faux {
+        font-family: "CalibriSamplerNormOnly", Calibri, "Segoe UI", sans-serif;
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      body.font-calibri-real {
+        font-family: "CalibriSamplerFull", Calibri, "Segoe UI", sans-serif;
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      em {
+        font-style: italic;
+      }
+
+      .boundary-examples {
+        margin-top: 1rem;
+      }
+
+      .boundary-examples > h2 {
+        margin-top: 0;
+      }
+
+      .panel.boundary-panel-wide {
+        max-width: none;
+      }
+
+      .boundary-sampler {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(9.5rem, max-content);
+        grid-template-rows: repeat(15, auto);
+        gap: 0.06rem 0.45rem;
+        align-items: baseline;
+        justify-content: start;
+      }
+
+      .boundary-cell {
+        display: flex;
+        align-items: baseline;
+        gap: 0.3rem;
+        min-width: 0;
+        padding: 0.02rem 0;
+        break-inside: avoid;
+      }
+
+      .boundary-compare-char {
+        flex: 0 0 auto;
+        min-width: 1ch;
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        font-size: inherit;
+        line-height: inherit;
+      }
+
+      .boundary-line-full {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Highlight & font tester</h1>
+
+    <div class="toolbar">
+      <span style="font-size: 0.85rem; color: #666">Font:</span>
+      <label>
+        <input type="radio" name="font" value="system" checked />
+        System serif
+      </label>
+      <label>
+        <input type="radio" name="font" value="crimson" />
+        Crimson Text (400 only)
+      </label>
+      <label>
+        <input type="radio" name="font" value="crimson-italic" />
+        Crimson Text (400 regular + italic)
+      </label>
+      <label>
+        <input type="radio" name="font" value="crimson-pro-faux" />
+        Crimson Pro (400 only → faux italic)
+      </label>
+      <label>
+        <input type="radio" name="font" value="crimson-pro-real" />
+        Crimson Pro (400 regular + italic)
+      </label>
+      <label>
+        <input type="radio" name="font" value="calibri-faux" />
+        Calibri (roman only → faux italic)
+      </label>
+      <label>
+        <input type="radio" name="font" value="calibri-real" />
+        Calibri (roman + italic faces)
+      </label>
+    </div>
+
+    <div class="panel method-gradient">
+      <h2>Gradient (8%–95%)</h2>
+      <div data-component="Paragraph" class="passage-root">
+        <span data-component="Box" class="css-h6rbb4" tabindex="-1"
+          ><span
+            data-component="TextHighlighterContainerInternal"
+            class="css-n0pngj"
+            id="highlight-Passage.SustanaArticle-51"
+            >Though some writers initially eyed flash fiction with skepticism,
+            others embraced the challenge of telling a complete story in the
+            fewest words possible, and readers responded enthusiastically. It’s
+            safe<span
+              data-component="highlight"
+              data-highlight-color="yellow"
+              data-highlight-id="6660916f-55ab-4ea7-8d08-4cde7d899f55"
+              > to say that flash fiction has now gained </span
+            ></span
+          ></span
+        ><span data-component="Text" id="lookback_lbbmain" class="css-ztegn7"
+          ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+            ><span
+              data-component="TextHighlighterContainerInternal"
+              class="css-n0pngj"
+              id="highlight-Passage.SustanaArticle-52"
+              ><span
+                data-component="highlight"
+                data-highlight-color="yellow"
+                data-highlight-id="72821e5d-7322-482e-8cd0-5081875afa06"
+                >mainstream acceptance</span
+              ></span
+            ></span
+          ></span
+        ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+          ><span
+            data-component="TextHighlighterContainerInternal"
+            class="css-n0pngj"
+            id="highlight-Passage.SustanaArticle-53"
+            ><span
+              data-component="highlight"
+              data-highlight-color="yellow"
+              data-highlight-id="c76ac110-aeb6-4487-8900-7f4c3352a93c"
+              >. For its </span
+            ></span
+          ></span
+        ><span data-component="Text" class="css-epvm6"
+          ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+            ><span
+              data-component="TextHighlighterContainerInternal"
+              class="css-n0pngj"
+              id="highlight-Passage.SustanaArticle-54"
+              ><span
+                data-component="highlight"
+                data-highlight-color="yellow"
+                data-highlight-id="418f0da2-a258-483d-adbc-f0f63928306a"
+                >July 2006</span
+              ></span
+            ></span
+          ></span
+        ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+          ><span
+            data-component="TextHighlighterContainerInternal"
+            class="css-n0pngj"
+            id="highlight-Passage.SustanaArticle-55"
+            ><span
+              data-component="highlight"
+              data-highlight-color="yellow"
+              data-highlight-id="a0dcd92c-f6d7-435b-8261-045034118123"
+              > issue, for instance, </span
+            ></span
+          ></span
+        ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+          ><span
+            data-component="TextHighlighterContainerInternal"
+            class="css-n0pngj"
+            id="highlight-Passage.SustanaArticle-56"
+            ><em class="crimson-text-regular-italic"
+              ><span
+                data-component="highlight"
+                data-highlight-color="yellow"
+                data-highlight-id="78d699f5-7458-4ee0-9058-1120869fb1ac"
+                >O</span
+              ></em
+            ></span
+          ></span
+        ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+          ><span
+            data-component="TextHighlighterContainerInternal"
+            class="css-n0pngj"
+            id="highlight-Passage.SustanaArticle-57"
+            ><span
+              data-component="highlight"
+              data-highlight-color="yellow"
+              data-highlight-id="03a5c131-dcf6-4820-876b-5509df5842a4"
+              >, </span
+            ></span
+          ></span
+        ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+          ><span
+            data-component="TextHighlighterContainerInternal"
+            class="css-n0pngj"
+            id="highlight-Passage.SustanaArticle-58"
+            ><em class="crimson-text-regular-italic"
+              ><span
+                data-component="highlight"
+                data-highlight-color="yellow"
+                data-highlight-id="d3632c5a-d5bb-49e6-8895-c1568937be6d"
+                >The Oprah Magazine</span
+              ></em
+            ></span
+          ></span
+        ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+          ><span
+            data-component="TextHighlighterContainerInternal"
+            class="css-n0pngj"
+            id="highlight-Passage.SustanaArticle-59"
+            ><span
+              data-component="highlight"
+              data-highlight-color="yellow"
+              data-highlight-id="0b8da3f6-a27f-47a4-8721-1f80e7c9a763"
+              > com</span
+            >missioned flash fiction by </span
+          ></span
+        ><span data-component="Text" class="css-epvm6"
+          ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+            ><span
+              data-component="TextHighlighterContainerInternal"
+              class="css-n0pngj"
+              id="highlight-Passage.SustanaArticle-60"
+              >well-known</span
+            ></span
+          ></span
+        ><span data-component="Box" class="css-h6rbb4" tabindex="-1"
+          ><span
+            data-component="TextHighlighterContainerInternal"
+            class="css-n0pngj"
+            id="highlight-Passage.SustanaArticle-61"
+            >
+            authors such as Antonya Nelson, Amy Hempel, and Stuart Dybek.</span
+          ></span
+        >
+      </div>
+    </div>
+
+    <div class="panel method-gradient boundary-examples boundary-panel-wide">
+      <h2>Italic / roman boundaries (a–z, A–Z)</h2>
+      <div
+        id="boundary-sampler"
+        class="boundary-sampler"
+        aria-label="Per-glyph highlight boundaries"
+      ></div>
+    </div>
+    <script>
+      (function () {
+        var HREF_REGULAR =
+          "https://fonts.googleapis.com/css2?family=Crimson+Text&display=swap";
+        var HREF_ITALIC =
+          "https://fonts.googleapis.com/css2?family=Crimson+Text:ital@1&display=swap";
+
+        var HREF_CRIMSON_PRO_ROMAN_ONLY =
+          "https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400&display=swap";
+        var HREF_CRIMSON_PRO_ROMAN_ITALIC =
+          "https://fonts.googleapis.com/css2?family=Crimson+Pro:ital@0;1&display=swap";
+
+        function removeLink(id) {
+          var el = document.getElementById(id);
+          if (el) el.remove();
+        }
+
+        function ensureLink(id, href) {
+          var el = document.getElementById(id);
+          if (!el) {
+            el = document.createElement("link");
+            el.rel = "stylesheet";
+            el.id = id;
+            el.href = href;
+            document.head.appendChild(el);
+          } else if (el.getAttribute("href") !== href) {
+            el.href = href;
+          }
+        }
+
+        function applyFontMode(value) {
+          document.body.classList.remove(
+            "crimson-text-regular",
+            "crimson-real-italic",
+            "font-calibri-faux",
+            "font-calibri-real",
+            "font-crimson-pro-faux",
+            "font-crimson-pro-real"
+          );
+          removeLink("gf-crimson-regular");
+          removeLink("gf-crimson-italic");
+          removeLink("gf-crimson-pro");
+
+          if (value === "crimson") {
+            ensureLink("gf-crimson-regular", HREF_REGULAR);
+            document.body.classList.add("crimson-text-regular");
+          } else if (value === "crimson-italic") {
+            /* ital@1 serves italic faces only; load roman separately */
+            ensureLink("gf-crimson-regular", HREF_REGULAR);
+            ensureLink("gf-crimson-italic", HREF_ITALIC);
+            document.body.classList.add(
+              "crimson-text-regular",
+              "crimson-real-italic"
+            );
+          } else if (value === "crimson-pro-faux") {
+            ensureLink("gf-crimson-pro", HREF_CRIMSON_PRO_ROMAN_ONLY);
+            document.body.classList.add("font-crimson-pro-faux");
+          } else if (value === "crimson-pro-real") {
+            ensureLink("gf-crimson-pro", HREF_CRIMSON_PRO_ROMAN_ITALIC);
+            document.body.classList.add("font-crimson-pro-real");
+          } else if (value === "calibri-faux") {
+            document.body.classList.add("font-calibri-faux");
+          } else if (value === "calibri-real") {
+            document.body.classList.add("font-calibri-real");
+          }
+        }
+
+        function wrapBoxInternal(node) {
+          var box = document.createElement("span");
+          box.setAttribute("data-component", "Box");
+          box.setAttribute("class", "css-h6rbb4");
+          box.setAttribute("tabindex", "-1");
+          var internal = document.createElement("span");
+          internal.setAttribute("data-component", "TextHighlighterContainerInternal");
+          internal.setAttribute("class", "css-n0pngj");
+          internal.appendChild(node);
+          box.appendChild(internal);
+          return box;
+        }
+
+        function highlightSpan(text) {
+          var s = document.createElement("span");
+          s.setAttribute("data-component", "highlight");
+          s.setAttribute("data-highlight-color", "yellow");
+          s.textContent = text;
+          return s;
+        }
+
+        function romanLeadLetter(glyph) {
+          var lower = glyph === glyph.toLowerCase();
+          var g = glyph.toLowerCase();
+          var pool = "bcdfghjklmnpqrstvwxyz";
+          for (var i = 0; i < pool.length; i++) {
+            if (pool[i] !== g) {
+              return lower ? pool[i] : pool[i].toUpperCase();
+            }
+          }
+          return lower ? "z" : "Z";
+        }
+
+        function tailLetter(idx, glyph) {
+          var lower = glyph === glyph.toLowerCase();
+          var p = String.fromCharCode(97 + (idx % 26));
+          if (p === glyph.toLowerCase()) {
+            p = String.fromCharCode(97 + ((idx + 1) % 26));
+          }
+          return lower ? p : p.toUpperCase();
+        }
+
+        function buildBoundarySampler() {
+          var root = document.getElementById("boundary-sampler");
+          if (!root) return;
+
+          var glyphs = [];
+          var c;
+          for (c = 97; c <= 122; c++) glyphs.push(String.fromCharCode(c));
+          for (c = 65; c <= 90; c++) glyphs.push(String.fromCharCode(c));
+
+          glyphs.forEach(function (glyph, glyphIdx) {
+            [true, false].forEach(function (useComma) {
+              var rowIdx = glyphIdx * 2 + (useComma ? 0 : 1);
+              var lead = romanLeadLetter(glyph) + " ";
+              var tLet = tailLetter(rowIdx + 5, glyph);
+              var tail = useComma ? ", " + tLet : " " + tLet;
+
+              var cell = document.createElement("div");
+              cell.className = "boundary-cell";
+
+              var compare = document.createElement("div");
+              compare.className = "boundary-compare-char";
+              var emC = document.createElement("em");
+              emC.className = "crimson-text-regular-italic";
+              emC.appendChild(highlightSpan(glyph));
+              compare.appendChild(wrapBoxInternal(emC));
+
+              var line = document.createElement("div");
+              line.className = "boundary-line-full";
+              line.setAttribute("data-component", "Paragraph");
+
+              line.appendChild(wrapBoxInternal(highlightSpan(lead)));
+
+              var emMid = document.createElement("em");
+              emMid.className = "crimson-text-regular-italic";
+              emMid.appendChild(highlightSpan(glyph));
+              line.appendChild(wrapBoxInternal(emMid));
+
+              line.appendChild(wrapBoxInternal(highlightSpan(tail)));
+
+              cell.appendChild(compare);
+              cell.appendChild(line);
+              root.appendChild(cell);
+            });
+          });
+        }
+
+        buildBoundarySampler();
+
+        document.querySelectorAll('input[name="font"]').forEach(function (radio) {
+          radio.addEventListener("change", function () {
+            if (radio.checked) applyFontMode(radio.value);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
